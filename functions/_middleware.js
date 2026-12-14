@@ -47,16 +47,32 @@ export async function onRequest(context) {
   if (!result.ok) return redirectToLogin(url, 'expired');
 
   const email = String(result.claims.email || '').toLowerCase();
-  if (!isAllowed(email, env)) {
+
+  // The Fovera Suite access grid (2026-12-14) travels in the token's app_metadata.
+  // The owner always gets in; someone the grid manages gets in only if it ticks PO
+  // processing; someone it has never touched falls back to the allow-list, as before.
+  const grid = suiteGrid(result.claims);
+  const gridSays = grid.owner ? true : (grid.portals ? grid.portals.includes('po') : null);
+  if (gridSays === false || (gridSays === null && !isAllowed(email, env))) {
     return new Response(
       `${email || 'That account'} is not permitted to use this application.`,
       { status: 403, headers: { 'Content-Type': 'text/plain' } });
   }
+  context.data = context.data || {};
+  context.data.email = email;
+  context.data.grid = grid;
 
   const res = await next();
   const out = new Response(res.body, res);
   out.headers.set('Cache-Control', 'no-store');   // never cache an authenticated page
   return out;
+}
+
+/* The suite's access grid, read from the verified token. portals is null for anyone
+   the grid has never managed, so they keep the old allow-list behaviour. */
+export function suiteGrid(claims) {
+  const md = (claims && claims.app_metadata) || {};
+  return { owner: md.role === 'admin', portals: Array.isArray(md.access) ? md.access.map(String) : null };
 }
 
 function isAllowed(email, env) {
