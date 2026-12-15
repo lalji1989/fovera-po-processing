@@ -191,6 +191,13 @@ tr.grow td{background:var(--panel2);border-top:2px solid var(--line);border-bott
    stays visible beside it for Vendor Central lookups but recedes. */
 .gsku{font-family:ui-monospace,Menlo,monospace;font-weight:700;font-size:12.5px;color:var(--brand)}
 .gasin{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:var(--dim)}
+/* Product pictures, from the Sales Console's product list (see loadPics). */
+.tbl td.pic,.tbl th.pic{width:1%;padding-right:14px;text-align:left}
+.pthumb{width:34px;height:34px;border-radius:8px;object-fit:contain;background:#fff;display:block;
+  border:1px solid var(--line)}
+.nopic{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;
+  border-radius:8px;border:1px dashed var(--line);font-size:9px;color:var(--dim);line-height:1.1;text-align:center}
+tr.grow .pthumb,tr.grow .nopic{width:30px;height:30px}
 .skucell{font-weight:700;color:var(--brand)}
 td.bandHigh{font-weight:700;color:#b42318;background:rgba(180,35,24,.08)}
 td.bandMedium{font-weight:600;color:#b54708;background:rgba(181,71,8,.07)}
@@ -1419,6 +1426,54 @@ const stampText = d => d ? new Date(d).toLocaleString('en-IN',
   { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit', hour12:true }) : '';
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
 
+/* ==================== product pictures ==================== */
+/* The same pictures the Sales Console shows, read from its product list through
+   /api/images (Amazon only: ASIN -> image, and seller SKU -> image). This app's own
+   Supabase token is sent as a Bearer header; both apps sign in to the same project.
+   The last answer is kept in localStorage so pictures appear at once on the next visit.
+   A picture never decides anything here: without one the row simply shows "no pic". */
+const PIC_API = 'https://fovera-sales-console.pages.dev/api/images';
+let PIC = { a: {}, s: {} };
+try { const c = JSON.parse(localStorage.getItem('fv-po-pics') || 'null'); if (c && c.a) PIC = c; } catch (e) {}
+function picFor(r) {
+  if (!r) return '';
+  const asins = [r.asin, ...String(r.asinList || '').split(',')]
+    .map(x => String(x || '').trim().toUpperCase()).filter(Boolean);
+  for (const a of asins) if (PIC.a[a]) return PIC.a[a];
+  const sku = String(r.sku || '').trim().toUpperCase();
+  return (sku && PIC.s[sku]) || '';
+}
+function picTag(r) {
+  const u = picFor(r);
+  if (!u) return '<span class="nopic" title="No picture in the Sales Console product list">no pic</span>';
+  return `<img class="pthumb" src="${esc(u)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"`
+    + ` onerror="this.outerHTML='&lt;span class=&quot;nopic&quot;&gt;no pic&lt;/span&gt;'">`;
+}
+/* A picture column goes in front of the first SKU or ASIN column. It is display only:
+   exports, filters and totals keep using the table's own columns. */
+function withPic(cols) {
+  const i = cols.findIndex(c => c.k === 'sku' || c.k === 'asin');
+  if (i < 0) return cols;
+  const pc = { k: '_pic', t: 'Image', cls: 'pic', pic: true, f: (v, r) => picTag(r) };
+  return [...cols.slice(0, i), pc, ...cols.slice(i)];
+}
+async function loadPics() {
+  const m = document.cookie.match(/(?:^|;\s*)sb-access-token=([^;]+)/);
+  if (!m) return false;
+  try {
+    const r = await fetch(PIC_API, { headers: { authorization: 'Bearer ' + decodeURIComponent(m[1]) },
+                                     cache: 'no-store' });
+    if (!r.ok) return false;
+    const d = await r.json();
+    if (!d || typeof d.a !== 'object') return false;
+    const next = { a: d.a || {}, s: d.s || {} };
+    const changed = JSON.stringify(next) !== JSON.stringify(PIC);
+    PIC = next;
+    try { localStorage.setItem('fv-po-pics', JSON.stringify(PIC)); } catch (e) {}
+    return changed;
+  } catch (e) { return false; }
+}
+
 /* ==================== file ingest ==================== */
 const SLOT_COLS = { confirmed:'PO', unconfirmed:'PO', drr:'DRR', inventory:'INV', bom:'BOM' };
 function wantedFor(slot) {
@@ -2271,6 +2326,7 @@ function renderAcceptView() {
       <td class="nm dim">${money(l.balance)}</td></tr>`).join('');
     return `<tr class="grow"><td colspan="9">
         <div class="gwrap"><div class="gleft">
+          ${picTag(g)}
           <span class="gsku">${esc(g.sku)}</span>
           <span class="gasin">${esc(g.asin)}</span>
           ${S.active === 'ALL' ? `<span class="chip">${esc(g.vendor_)}</span>` : ''}
@@ -2431,7 +2487,7 @@ function renderTable() {
 
   /* sumKeys limits the TOTAL row to columns that are meaningful to add up —
      a per-unit BOM ratio must never be summed the way a quantity is. */
-  const summaryBlock = (rowsIn, colsIn, label, tag, sumKeys) => `<div class="fcwrap"><div class="blockhead">${label}
+  const summaryBlock = (rowsIn, colsRaw, label, tag, sumKeys, colsIn = withPic(colsRaw)) => `<div class="fcwrap"><div class="blockhead">${label}
       <span class="cnt">${money(rowsIn.length)} rows</span>
       <button class="mini" data-exp="${tag}">Export CSV</button></div>
     <div class="scroll short"><table class="tbl"><thead><tr>${colsIn.map(c=>`<th class="${c.cls||'nm'} ${c.tone||''}">${c.t}</th>`).join('')}</tr></thead>
@@ -2442,7 +2498,7 @@ function renderTable() {
       return `<td class="${c.cls||'nm'} ${c.tone||''}${hot}${ch}">${v}</td>`;}).join('')}</tr>`).join('')}
     ${sumKeys && !sumKeys.length ? '' : `<tr class="totrow">${colsIn.map((c,i)=>{
       if (i===0) return '<td class="txt">TOTAL</td>';
-      if (!c.f || c.k==='pct') return '<td></td>';
+      if (c.pic || !c.f || c.k==='pct') return '<td></td>';
       if (sumKeys && !sumKeys.includes(c.k)) return '<td></td>';
       return `<td class="nm ${c.tone||''}">${money(rowsIn.reduce((s,r)=>s+(+r[c.k]||0),0))}</td>`;
     }).join('')}</tr>`}</tbody></table></div></div>`;
@@ -2566,16 +2622,18 @@ function renderTable() {
     : null;
 
   const f = activeFilters();
-  const head = `<tr>${cols.map(c =>
+  const vcols = withPic(cols);   // display only; exports and totals use cols
+  const head = `<tr>${vcols.map(c => c.pic ? `<th class="pic">${c.t}</th>` :
     `<th class="${c.cls||'nm'} ${c.tone||''}" data-sort="${c.k}">${c.t}${S.sort.col===c.k?(S.sort.dir<0?' ▾':' ▴'):''}</th>`).join('')}</tr>
-    <tr class="frow">${cols.map(c => {
+    <tr class="frow">${vcols.map(c => {
+      if (c.pic) return '<th class="fcell"></th>';
       const numeric = isNumericCol(c);
       const val = f[c.k] || '';
       return `<th class="fcell"><input class="fin ${val?'on':''}" data-k="${c.k}"
         value="${esc(val)}" placeholder="${numeric ? '10-200' : 'text'}"
         title="${numeric ? 'Between: 10-200 · 10..200 · between 10 and 200\nCompare: <30 >=100 =0 !=0\nCombine: >10 <=50\nAlso: blank, any' : 'contains; prefix ! to exclude'}"></th>`;
     }).join('')}</tr>`;
-  const body = rows.slice(0, 3000).map(r => `<tr>${cols.map(c => {
+  const body = rows.slice(0, 3000).map(r => `<tr>${vcols.map(c => {
     let v = c.f ? c.f(r[c.k], r) : esc(r[c.k]);
     let extra = '';
     if (c.k === 'procTot' && r.procTot > 0) extra = ' hot';
@@ -2594,12 +2652,14 @@ function renderTable() {
   // money columns must total in rupees, not as a bare count
   const CURRENCY = ['riskValue','dispatchValue','poReqValue'];
   const foot = totals.some(x => x !== null)
-    ? `<tr class="totrow">${cols.map((c,i) => {
+    ? `<tr class="totrow">${vcols.map((c,i) => {
         if (i === 0) return '<td class="txt">TOTAL</td>';
+        if (c.pic) return '<td></td>';
+        const tot = totals[cols.indexOf(c)];
         if (c.k === 'foamQty' && foamUnitTotals !== null)
           return `<td class="nm ${c.tone||''} uomtot">${foamUnitTotals}</td>`;
-        if (totals[i] === null) return '<td></td>';
-        return `<td class="nm ${c.tone||''}">${CURRENCY.includes(c.k) ? inrFull(totals[i]) : money(Math.round(totals[i]))}</td>`;
+        if (tot === null) return '<td></td>';
+        return `<td class="nm ${c.tone||''}">${CURRENCY.includes(c.k) ? inrFull(tot) : money(Math.round(tot))}</td>`;
       }).join('')}</tr>` : '';
 
   const bandCount = t.kind === 'priority'
@@ -3097,6 +3157,11 @@ document.addEventListener('DOMContentLoaded', () => {
     .then(changed => { if (changed) { recompute(); render(); } else { renderUploads(); } })
     .catch(e => console.warn('[fovera] cloud refresh failed:', e))
     .finally(() => startCloudPolling());
+
+  // Pictures arrive on their own; a change repaints the table without moving the reader.
+  loadPics().then(changed => {
+    if (changed && !document.querySelector('#tablewrap input')) keepScroll(renderTable);
+  });
 });
 </script>
 <script>/* Session guard — only present in the hosted build.
