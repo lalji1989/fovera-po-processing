@@ -121,8 +121,6 @@ td.progcell{color:var(--brand);font-weight:700}
 #q{flex:1;min-width:180px;background:var(--panel2);border:1px solid var(--line);color:var(--ink);
   border-radius:8px;padding:8px 12px;font:inherit;font-size:13px}
 #q:focus{outline:none;border-color:var(--blue)}
-#togglePanel{background:var(--panel2);border:1px solid var(--line);color:var(--dim);border-radius:8px;
-  padding:8px 12px;cursor:pointer;font:inherit;font-size:12.5px}
 #kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:16px}
 .kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 15px;box-shadow:var(--shadow)}
 .kpi.key{border-color:var(--keyline)}.kpi.key2{border-color:var(--key2line)}
@@ -263,30 +261,86 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="https://salesdashboard-5j5.pages.dev/shared/suite.css">
 <script src="https://salesdashboard-5j5.pages.dev/shared/suite.js" defer></script>
+<style>
+/* Suite layout (2026-12-15). After suite.css so it wins; colours come from it. */
+body{font-family:var(--fv-f-body,inherit)}
+/* Page head and control bar come from suite.css (.fv-ph, .fv-cb). */
+html.fv-shell .brandrow{display:none}
+header.po-ph{padding:0 24px;border-bottom:0;background:transparent;color:inherit}
+.po-ph .brandrow{margin-bottom:10px}
+.fstat{display:inline-flex;align-items:center;gap:8px;margin:0;white-space:normal}
+.fstat b{color:var(--bad);font-weight:500}
+.fdot{width:8px;height:8px;border-radius:50%;background:var(--dim)}
+.fdot.ok{background:var(--key)}.fdot.part{background:var(--key2)}.fdot.bad{background:var(--bad)}
+main{padding:4px 24px 60px}
+.sect{background:var(--panel);border-radius:var(--fv-r,18px);padding:18px 20px 8px;margin:0 0 14px}
+.sect.hide,#panel.hide{display:none}
+.secth{display:flex;align-items:baseline;gap:10px;margin:0 0 12px}
+.secth b{font:500 16px var(--fv-f-disp,inherit);color:var(--ink)}
+.secth span{font-size:13px;color:var(--dim)}
+#settings{margin:0 0 10px}
+.srow label{font-size:12px;font-weight:500}
+.srow input{background:var(--panel2);border-color:transparent;border-radius:12px}
+.sect .ucard{background:var(--panel2);border-color:transparent}
+.sect .drop{border-radius:14px}
+#views{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+#kpis{gap:12px;margin-bottom:14px}
+.kt{text-transform:none;letter-spacing:0;font-size:13px;font-weight:400}
+.kv{font-weight:400;font-size:28px;letter-spacing:-.02em}
+.bar{margin:6px 0 12px}
+#q{border:0;border-radius:999px;padding:11px 18px;background:var(--panel);font-size:14px}
+#clearAll{border:0;border-radius:999px;padding:10px 16px;background:transparent;color:var(--dim);cursor:pointer;font:inherit;font-size:13.5px}
+#clearAll:hover{background:var(--panel);color:var(--bad)}
+.warn{border-radius:14px}
+.blockhead{text-transform:none;letter-spacing:0;font:500 16px var(--fv-f-disp,inherit);color:var(--ink);margin:22px 0 10px}
+.blockhead .cnt{font-size:13px;color:var(--dim);font-weight:400}
+.mini{border:0;border-radius:999px;padding:7px 14px;font-size:12.5px;background:var(--panel);color:var(--ink)}
+.mini:hover{background:var(--brand);color:var(--fv-on-acc,#fff)}
+.tbl th{text-transform:none;letter-spacing:0;font-size:12px;font-weight:500;background:var(--panel2)}
+.acctools label{text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:500}
+.acctools select,.tbl select{border-color:transparent;border-radius:999px;background:var(--panel2)}
+.fcwrap{border-color:transparent;border-radius:18px}
+@media(max-width:700px){.potop,header,main{padding-left:12px;padding-right:12px}.fstat{margin-left:0;white-space:normal}}
+</style>
 </head>
 <body>
-<header>
-  <div class="brandrow">
-    <svg class="logo" width="132" height="42" viewBox="0 0 3072 977" role="img" aria-label="FOVERA Orthodesign"><g fill="#04A7E4"><circle cx="572.0" cy="238.3" r="10.7"/><circle cx="652.3" cy="202.6" r="13.3"/><circle cx="741.2" cy="165.8" r="15.6"/><circle cx="838.1" cy="182.4" r="12.2"/><circle cx="844.0" cy="122.3" r="18.7"/><circle cx="951.2" cy="158.9" r="15.6"/><circle cx="956.7" cy="88.3" r="22.1"/><circle cx="1069.5" cy="141.4" r="20.3"/><circle cx="1081.0" cy="59.9" r="25.6"/><circle cx="1203.5" cy="133.8" r="24.3"/><circle cx="1221.1" cy="42.4" r="30.8"/><circle cx="1344.4" cy="139.4" r="30.4"/><circle cx="1371.7" cy="37.4" r="37.9"/><circle cx="1496.0" cy="161.8" r="38.4"/><circle cx="1531.9" cy="47.6" r="46.8"/><circle cx="1647.4" cy="198.3" r="44.9"/><circle cx="1694.6" cy="75.8" r="55.0"/><circle cx="1801.3" cy="246.1" r="47.1"/><circle cx="1851.4" cy="122.0" r="57.5"/><circle cx="1950.3" cy="296.9" r="45.7"/><circle cx="1999.3" cy="178.9" r="53.8"/><circle cx="2094.6" cy="340.0" r="38.9"/><circle cx="2138.6" cy="231.8" r="49.0"/><circle cx="2233.9" cy="365.2" r="29.8"/><circle cx="2270.9" cy="272.6" r="44.3"/><circle cx="2401.1" cy="296.7" r="37.5"/><circle cx="2525.1" cy="291.8" r="25.5"/><circle cx="2629.3" cy="252.5" r="16.9"/></g><path fill="var(--logo-ink)" fill-rule="evenodd" d="M665.5 976.0C617.1 971.0 574.5 957.0 540.5 934.6C487.3 899.7 452.4 843.1 443.9 778.5C442.4 766.8 442.4 737.0 443.9 725.5C450.2 677.3 471.0 634.6 504.9 599.8C524.7 579.4 540.6 567.8 566.0 555.1C589.9 543.2 618.6 534.4 648.0 529.9C665.3 527.3 698.9 526.3 716.6 527.9C770.2 532.7 821.4 551.7 858.0 580.3C861.6 583.1 868.7 589.5 873.9 594.5C911.1 630.3 933.5 675.5 939.5 726.7C948.7 805.0 914.5 882.5 850.7 928.4C818.8 951.2 776.7 967.5 732.5 974.0C716.4 976.4 680.2 977.4 665.5 976.0ZM2327.4 895.8L2268.7 825.0L2241.0 825.0C2225.8 825.0 2197.7 824.7 2178.7 824.3L2144.0 823.7L2144.0 894.8L2144.0 966.0L2104.5 966.0L2065.0 966.0L2065.0 751.5L2065.0 536.9L2202.2 537.2C2353.3 537.6 2342.5 537.1 2365.5 543.7C2376.1 546.7 2399.5 556.0 2406.0 559.7C2421.0 568.3 2436.6 583.0 2446.5 598.0C2456.8 613.5 2463.2 629.2 2467.2 649.5C2470.2 664.3 2470.4 694.8 2467.7 708.5C2459.3 749.9 2437.0 782.1 2403.0 802.0C2394.7 806.8 2378.8 813.3 2370.8 815.1C2367.6 815.9 2365.0 816.8 2365.0 817.1C2365.0 817.5 2392.9 851.0 2427.0 891.6L2488.9 965.5L2475.2 965.7C2467.7 965.9 2444.5 966.1 2423.8 966.2L2386.0 966.5L2327.4 895.8ZM0.0 751.5L0.0 537.0L176.5 537.0L353.0 537.0L353.0 573.5L353.0 610.0L216.0 610.0L79.0 610.0L79.0 666.5L79.0 723.0L193.5 723.0L308.0 723.0L308.0 744.2C308.0 755.9 308.3 771.9 308.7 779.8L309.3 794.0L194.2 794.0L79.0 794.0L79.0 880.0L79.0 966.0L39.5 966.0L0.0 966.0L0.0 751.5ZM1183.1 961.8C1182.1 959.4 1155.2 899.2 1123.2 828.0C1091.3 756.8 1056.2 678.0 1045.2 653.0C1034.2 628.0 1018.2 591.6 1009.7 572.2L994.2 537.0L1039.2 537.2L1084.1 537.5L1155.2 701.2C1194.4 791.3 1226.7 864.7 1227.0 864.2C1227.4 863.8 1234.5 847.5 1242.9 828.0C1271.2 762.1 1368.3 538.5 1369.0 537.7C1369.3 537.3 1389.5 537.1 1413.7 537.2L1457.8 537.5L1362.1 751.5L1266.4 965.5L1225.7 965.8L1184.9 966.0L1183.1 961.8ZM1571.0 751.5L1571.0 537.0L1752.5 537.0L1934.0 537.0L1934.0 573.5L1934.0 610.0L1792.0 610.0L1650.0 610.0L1650.0 661.5L1650.0 713.0L1770.0 713.0L1890.0 713.0L1890.0 748.0L1890.0 783.0L1770.0 783.0L1650.0 783.0L1650.0 839.0L1650.0 895.0L1794.3 895.0L1938.7 895.0L1939.3 916.8C1939.7 928.7 1940.0 944.7 1940.0 952.2L1940.0 966.0L1755.5 966.0L1571.0 966.0L1571.0 751.5ZM2563.9 962.2C2568.5 953.2 2670.6 732.3 2713.1 639.5L2759.8 537.5L2808.1 537.5L2856.4 537.5L2953.1 751.0C3006.4 868.4 3049.9 964.8 3050.0 965.3C3050.0 965.7 3030.1 965.9 3005.8 965.8L2961.7 965.5L2941.6 920.2L2921.6 875.0L2806.1 875.0L2690.5 875.1L2670.0 920.5L2649.5 966.0L2605.7 966.0L2562.0 966.0L2563.9 962.2ZM720.0 901.4C740.6 898.5 766.8 890.1 783.0 881.2C802.3 870.7 821.5 853.9 833.3 837.4C844.3 821.8 852.7 803.1 857.1 784.0C860.3 770.4 860.8 742.9 858.2 727.5C852.3 693.4 835.7 663.4 811.2 642.7C789.3 624.3 761.2 611.1 729.3 604.3C717.3 601.7 715.0 601.6 691.0 601.6C667.0 601.6 664.7 601.7 652.7 604.3C613.4 612.7 579.3 631.3 558.3 655.9C536.7 681.2 525.0 711.2 523.3 745.6C521.2 788.0 536.3 826.7 566.4 856.5C594.5 884.2 631.3 899.3 681.0 903.4C688.5 904.0 708.9 903.0 720.0 901.4ZM2890.7 802.8C2888.8 798.2 2807.6 622.4 2807.1 621.8C2806.7 621.3 2730.2 784.9 2723.3 801.2L2722.1 804.0L2806.7 804.0C2873.9 804.0 2891.1 803.7 2890.7 802.8ZM2335.2 749.5C2371.2 742.2 2392.9 712.9 2390.7 674.5C2389.2 647.6 2376.8 629.4 2352.5 617.9C2335.9 610.1 2343.5 610.6 2238.8 610.3L2145.0 609.9L2145.0 680.7L2145.0 751.5L2236.7 751.2C2309.1 750.9 2329.9 750.6 2335.2 749.5ZM3005.0 535.4C2986.5 530.5 2972.0 516.5 2966.6 498.1C2964.8 491.9 2964.5 477.9 2966.1 471.0C2966.6 468.5 2968.7 463.2 2970.7 459.2C2981.2 437.8 3007.5 425.6 3030.5 431.5C3053.7 437.4 3069.7 456.1 3071.7 479.5C3073.8 505.0 3056.6 528.9 3031.4 535.5C3024.2 537.4 3012.3 537.3 3005.0 535.4ZM3031.3 526.0C3049.0 520.5 3061.2 505.4 3062.7 487.0C3065.2 457.5 3036.6 433.1 3008.3 440.4C2986.8 445.8 2974.0 462.2 2974.0 483.9C2974.0 513.7 3002.7 534.8 3031.3 526.0ZM2995.0 484.5L2995.0 456.0L3010.8 456.0C3023.9 456.0 3027.2 456.3 3030.6 457.9C3043.5 463.8 3041.0 483.9 3026.9 486.7L3023.7 487.3L3026.4 489.3C3028.9 491.1 3035.1 499.6 3040.9 509.2L3043.2 513.0L3037.3 513.0L3031.5 512.9L3027.0 504.8C3024.5 500.3 3020.9 494.9 3018.9 492.8C3015.6 489.3 3014.9 489.0 3009.7 489.0L3004.0 489.0L3004.0 501.0L3004.0 513.0L2999.5 513.0L2995.0 513.0L2995.0 484.5ZM3026.5 478.0C3030.0 474.7 3030.0 468.9 3026.4 466.1C3024.1 464.3 3022.3 464.0 3013.9 464.0L3004.0 464.0L3004.0 472.6L3004.0 481.2L3014.0 480.8C3022.8 480.5 3024.2 480.2 3026.5 478.0Z"/></svg>
-    <div class="htext">
-      <h1>Amazon PO Processing &amp; Inventory Optimisation</h1>
+<header class="fv-ph po-ph">
+  <div>
+    <div class="brandrow">
+      <svg class="logo" width="132" height="42" viewBox="0 0 3072 977" role="img" aria-label="FOVERA Orthodesign"><g fill="#04A7E4"><circle cx="572.0" cy="238.3" r="10.7"/><circle cx="652.3" cy="202.6" r="13.3"/><circle cx="741.2" cy="165.8" r="15.6"/><circle cx="838.1" cy="182.4" r="12.2"/><circle cx="844.0" cy="122.3" r="18.7"/><circle cx="951.2" cy="158.9" r="15.6"/><circle cx="956.7" cy="88.3" r="22.1"/><circle cx="1069.5" cy="141.4" r="20.3"/><circle cx="1081.0" cy="59.9" r="25.6"/><circle cx="1203.5" cy="133.8" r="24.3"/><circle cx="1221.1" cy="42.4" r="30.8"/><circle cx="1344.4" cy="139.4" r="30.4"/><circle cx="1371.7" cy="37.4" r="37.9"/><circle cx="1496.0" cy="161.8" r="38.4"/><circle cx="1531.9" cy="47.6" r="46.8"/><circle cx="1647.4" cy="198.3" r="44.9"/><circle cx="1694.6" cy="75.8" r="55.0"/><circle cx="1801.3" cy="246.1" r="47.1"/><circle cx="1851.4" cy="122.0" r="57.5"/><circle cx="1950.3" cy="296.9" r="45.7"/><circle cx="1999.3" cy="178.9" r="53.8"/><circle cx="2094.6" cy="340.0" r="38.9"/><circle cx="2138.6" cy="231.8" r="49.0"/><circle cx="2233.9" cy="365.2" r="29.8"/><circle cx="2270.9" cy="272.6" r="44.3"/><circle cx="2401.1" cy="296.7" r="37.5"/><circle cx="2525.1" cy="291.8" r="25.5"/><circle cx="2629.3" cy="252.5" r="16.9"/></g><path fill="var(--logo-ink)" fill-rule="evenodd" d="M665.5 976.0C617.1 971.0 574.5 957.0 540.5 934.6C487.3 899.7 452.4 843.1 443.9 778.5C442.4 766.8 442.4 737.0 443.9 725.5C450.2 677.3 471.0 634.6 504.9 599.8C524.7 579.4 540.6 567.8 566.0 555.1C589.9 543.2 618.6 534.4 648.0 529.9C665.3 527.3 698.9 526.3 716.6 527.9C770.2 532.7 821.4 551.7 858.0 580.3C861.6 583.1 868.7 589.5 873.9 594.5C911.1 630.3 933.5 675.5 939.5 726.7C948.7 805.0 914.5 882.5 850.7 928.4C818.8 951.2 776.7 967.5 732.5 974.0C716.4 976.4 680.2 977.4 665.5 976.0ZM2327.4 895.8L2268.7 825.0L2241.0 825.0C2225.8 825.0 2197.7 824.7 2178.7 824.3L2144.0 823.7L2144.0 894.8L2144.0 966.0L2104.5 966.0L2065.0 966.0L2065.0 751.5L2065.0 536.9L2202.2 537.2C2353.3 537.6 2342.5 537.1 2365.5 543.7C2376.1 546.7 2399.5 556.0 2406.0 559.7C2421.0 568.3 2436.6 583.0 2446.5 598.0C2456.8 613.5 2463.2 629.2 2467.2 649.5C2470.2 664.3 2470.4 694.8 2467.7 708.5C2459.3 749.9 2437.0 782.1 2403.0 802.0C2394.7 806.8 2378.8 813.3 2370.8 815.1C2367.6 815.9 2365.0 816.8 2365.0 817.1C2365.0 817.5 2392.9 851.0 2427.0 891.6L2488.9 965.5L2475.2 965.7C2467.7 965.9 2444.5 966.1 2423.8 966.2L2386.0 966.5L2327.4 895.8ZM0.0 751.5L0.0 537.0L176.5 537.0L353.0 537.0L353.0 573.5L353.0 610.0L216.0 610.0L79.0 610.0L79.0 666.5L79.0 723.0L193.5 723.0L308.0 723.0L308.0 744.2C308.0 755.9 308.3 771.9 308.7 779.8L309.3 794.0L194.2 794.0L79.0 794.0L79.0 880.0L79.0 966.0L39.5 966.0L0.0 966.0L0.0 751.5ZM1183.1 961.8C1182.1 959.4 1155.2 899.2 1123.2 828.0C1091.3 756.8 1056.2 678.0 1045.2 653.0C1034.2 628.0 1018.2 591.6 1009.7 572.2L994.2 537.0L1039.2 537.2L1084.1 537.5L1155.2 701.2C1194.4 791.3 1226.7 864.7 1227.0 864.2C1227.4 863.8 1234.5 847.5 1242.9 828.0C1271.2 762.1 1368.3 538.5 1369.0 537.7C1369.3 537.3 1389.5 537.1 1413.7 537.2L1457.8 537.5L1362.1 751.5L1266.4 965.5L1225.7 965.8L1184.9 966.0L1183.1 961.8ZM1571.0 751.5L1571.0 537.0L1752.5 537.0L1934.0 537.0L1934.0 573.5L1934.0 610.0L1792.0 610.0L1650.0 610.0L1650.0 661.5L1650.0 713.0L1770.0 713.0L1890.0 713.0L1890.0 748.0L1890.0 783.0L1770.0 783.0L1650.0 783.0L1650.0 839.0L1650.0 895.0L1794.3 895.0L1938.7 895.0L1939.3 916.8C1939.7 928.7 1940.0 944.7 1940.0 952.2L1940.0 966.0L1755.5 966.0L1571.0 966.0L1571.0 751.5ZM2563.9 962.2C2568.5 953.2 2670.6 732.3 2713.1 639.5L2759.8 537.5L2808.1 537.5L2856.4 537.5L2953.1 751.0C3006.4 868.4 3049.9 964.8 3050.0 965.3C3050.0 965.7 3030.1 965.9 3005.8 965.8L2961.7 965.5L2941.6 920.2L2921.6 875.0L2806.1 875.0L2690.5 875.1L2670.0 920.5L2649.5 966.0L2605.7 966.0L2562.0 966.0L2563.9 962.2ZM720.0 901.4C740.6 898.5 766.8 890.1 783.0 881.2C802.3 870.7 821.5 853.9 833.3 837.4C844.3 821.8 852.7 803.1 857.1 784.0C860.3 770.4 860.8 742.9 858.2 727.5C852.3 693.4 835.7 663.4 811.2 642.7C789.3 624.3 761.2 611.1 729.3 604.3C717.3 601.7 715.0 601.6 691.0 601.6C667.0 601.6 664.7 601.7 652.7 604.3C613.4 612.7 579.3 631.3 558.3 655.9C536.7 681.2 525.0 711.2 523.3 745.6C521.2 788.0 536.3 826.7 566.4 856.5C594.5 884.2 631.3 899.3 681.0 903.4C688.5 904.0 708.9 903.0 720.0 901.4ZM2890.7 802.8C2888.8 798.2 2807.6 622.4 2807.1 621.8C2806.7 621.3 2730.2 784.9 2723.3 801.2L2722.1 804.0L2806.7 804.0C2873.9 804.0 2891.1 803.7 2890.7 802.8ZM2335.2 749.5C2371.2 742.2 2392.9 712.9 2390.7 674.5C2389.2 647.6 2376.8 629.4 2352.5 617.9C2335.9 610.1 2343.5 610.6 2238.8 610.3L2145.0 609.9L2145.0 680.7L2145.0 751.5L2236.7 751.2C2309.1 750.9 2329.9 750.6 2335.2 749.5ZM3005.0 535.4C2986.5 530.5 2972.0 516.5 2966.6 498.1C2964.8 491.9 2964.5 477.9 2966.1 471.0C2966.6 468.5 2968.7 463.2 2970.7 459.2C2981.2 437.8 3007.5 425.6 3030.5 431.5C3053.7 437.4 3069.7 456.1 3071.7 479.5C3073.8 505.0 3056.6 528.9 3031.4 535.5C3024.2 537.4 3012.3 537.3 3005.0 535.4ZM3031.3 526.0C3049.0 520.5 3061.2 505.4 3062.7 487.0C3065.2 457.5 3036.6 433.1 3008.3 440.4C2986.8 445.8 2974.0 462.2 2974.0 483.9C2974.0 513.7 3002.7 534.8 3031.3 526.0ZM2995.0 484.5L2995.0 456.0L3010.8 456.0C3023.9 456.0 3027.2 456.3 3030.6 457.9C3043.5 463.8 3041.0 483.9 3026.9 486.7L3023.7 487.3L3026.4 489.3C3028.9 491.1 3035.1 499.6 3040.9 509.2L3043.2 513.0L3037.3 513.0L3031.5 512.9L3027.0 504.8C3024.5 500.3 3020.9 494.9 3018.9 492.8C3015.6 489.3 3014.9 489.0 3009.7 489.0L3004.0 489.0L3004.0 501.0L3004.0 513.0L2999.5 513.0L2995.0 513.0L2995.0 484.5ZM3026.5 478.0C3030.0 474.7 3030.0 468.9 3026.4 466.1C3024.1 464.3 3022.3 464.0 3013.9 464.0L3004.0 464.0L3004.0 472.6L3004.0 481.2L3014.0 480.8C3022.8 480.5 3024.2 480.2 3026.5 478.0Z"/></svg>
+      <span id="who" class="who"></span>
+      <button id="theme" title="Switch theme"></button>
     </div>
-    <span id="who" class="who"></span>
-    <button id="theme" title="Switch theme"></button>
+    <h1>Amazon PO Processing</h1>
+    <p class="fv-sub"><span id="fstat" class="fstat" aria-live="polite"></span></p>
   </div>
-  <div id="vtabs"></div>
+  <div class="fv-acts">
+    <button id="togglePanel" class="fv-btn tgl on" aria-expanded="true" aria-controls="panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Uploads</button>
+    <button id="toggleSettings" class="fv-btn tgl" aria-expanded="false" aria-controls="setbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Settings</button>
+  </div>
 </header>
 <main>
-  <div id="settings"></div>
-  <div id="panel"><div id="uploads"></div></div>
-  <div class="bar">
-    <div id="views"></div>
-    <input id="q" placeholder="Search ASIN, SKU, PO or FC…">
-    <button id="clearAll" title="Clears PO and inventory sheets only">Clear PO &amp; inventory</button>
-    <button id="togglePanel">Hide uploads</button>
+  <!-- The suite's page pattern (2026-12-15): page head (title + file status |
+       Uploads, Settings), the panels those open, then the control bar (workflow
+       views | vendor), KPIs, search and the table. -->
+  <section id="setbox" class="sect hide" aria-label="Settings">
+    <div class="secth"><b>Settings</b><span>Thresholds used to plan the POs</span></div>
+    <div id="settings"></div>
+  </section>
+  <section id="panel" class="sect" aria-label="Uploads">
+    <div class="secth"><b>Uploads</b><span>Shared with everyone signed in</span></div>
+    <div id="uploads"></div>
+  </section>
+  <div class="fv-cb">
+    <div id="views" class="fv-tabs" role="group" aria-label="Workflow"></div>
+    <div id="vtabs" class="fv-cbr"></div>
   </div>
   <div id="kpis"></div>
   <div id="warnings"></div>
+  <div class="bar">
+    <input id="q" placeholder="Search ASIN, SKU, PO or FC…">
+    <button id="clearAll" title="Clears PO and inventory sheets only">Clear PO &amp; inventory</button>
+  </div>
   <div id="tablewrap"></div>
 </main>
 <script>/* ============ FOVERA PO Processing — calculation engine ============ */
@@ -1696,16 +1750,15 @@ function render() {
 }
 
 function renderVendorTabs() {
-  $('#vtabs').innerHTML = [...VENDORS.map(v => ({ id: v.id, label: S.vendors[v.id].label })),
-                           { id: 'ALL', label: 'All Vendors' }]
-    .map(v => {
+  const opts = [...VENDORS.map(v => ({ id: v.id, label: S.vendors[v.id].label })),
+                { id: 'ALL', label: 'All Vendors' }];
+  $('#vtabs').innerHTML = '<select class="fv-drop" id="vsel" aria-label="Vendor">' + opts.map(v => {
       const n = v.id === 'ALL'
         ? VENDORS.reduce((s, x) => s + S.vendors[x.id].plan.length, 0)
         : S.vendors[v.id].plan.length;
-      return `<button class="vtab ${S.active === v.id ? 'on' : ''}" data-v="${v.id}">
-                ${esc(v.label)}<span class="pill">${n}</span></button>`;
-    }).join('');
-  $$('#vtabs .vtab').forEach(b => b.onclick = () => { S.active = b.dataset.v; render(); });
+      return `<option value="${v.id}"${S.active === v.id ? ' selected' : ''}>${esc(v.label)} · ${n}</option>`;
+    }).join('') + '</select>';
+  $('#vsel').onchange = e => { S.active = e.target.value; render(); };
 }
 
 function sharedCard() {
@@ -1794,6 +1847,28 @@ function renderUploads() {
       handleFiles(inp.dataset.v, inp.dataset.s, e.dataTransfer.files);
     };
   });
+  renderFileStatus();
+}
+
+// Compact file status beside the vendor tabs: how many of this view's files
+// are loaded, any that failed, and when the newest one came in.
+function renderFileStatus() {
+  const el = $('#fstat'); if (!el) return;
+  const list = S.active === 'ALL' ? VENDORS.map(v => v.id) : [S.active];
+  const metas = [S.shared.meta];
+  list.forEach(vid => SLOTS.forEach(s => metas.push(S.vendors[vid].meta[s.id])));
+  let have = 0, bad = 0, last = null, lastT = 0;
+  metas.forEach(m => {
+    if (!m) return;
+    if (m.error) { bad++; return; }
+    have++;
+    const t = m.at ? +new Date(m.at) : 0;
+    if (t > lastT) { lastT = t; last = m.at; }
+  });
+  const tone = bad ? 'bad' : have === metas.length ? 'ok' : 'part';
+  el.innerHTML = `<span class="fdot ${tone}"></span>${have} of ${metas.length} files loaded` +
+    (bad ? ` · <b>${bad} failed</b>` : '') +
+    (last ? ` · updated ${esc(stampText(last))}` : '');
 }
 
 function renderSettings() {
@@ -2990,10 +3065,24 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!hasData()) return;
     if (window.confirm('Clear the PO and inventory sheets for every vendor, plus any manual quantity edits?\n\nThe DRR sheet is kept.')) clearAll();
   };
-  $('#togglePanel').onclick = () => {
-    const p = $('#panel'); p.classList.toggle('hide');
-    $('#togglePanel').textContent = p.classList.contains('hide') ? 'Show uploads' : 'Hide uploads';
+  // Uploads and Settings are panels opened from the buttons by the title;
+  // each remembers whether it was left open.
+  const sect = (btn, box, key, dflt) => {
+    const set = open => {
+      $(box).classList.toggle('hide', !open);
+      $(btn).classList.toggle('on', open);
+      $(btn).setAttribute('aria-expanded', String(open));
+    };
+    let open = dflt;
+    try { const v = localStorage.getItem(key); if (v !== null) open = v === '1'; } catch (e) {}
+    set(open);
+    $(btn).onclick = () => {
+      open = !open; set(open);
+      try { localStorage.setItem(key, open ? '1' : '0'); } catch (e) {}
+    };
   };
+  sect('#togglePanel', '#panel', 'po-open-uploads', true);
+  sect('#toggleSettings', '#setbox', 'po-open-settings', false);
   // Paint immediately with whatever is in memory. Restoring state must never gate
   // the first render: a stalled IndexedDB or an unreachable Supabase would otherwise
   // leave the page blank with no explanation.
